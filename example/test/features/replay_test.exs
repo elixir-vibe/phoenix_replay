@@ -103,7 +103,7 @@ defmodule ExampleWeb.Features.ReplayTest do
     |> click(button("All 3"))
     # Navigate away to finalize the recording
     |> visit(~p"/replay")
-    |> assert_has(heading("Recordings"))
+    |> assert_has(heading("Visits"))
 
     # --- Verify what was recorded ---
     assert_receive {:persisted, id}, 5_000
@@ -137,15 +137,16 @@ defmodule ExampleWeb.Features.ReplayTest do
 
     assert loaded < Enum.find_index(recording.events, &(&1.type == :event))
 
-    # --- Verify the recording is listed ---
-    # The list keeps its place while sessions end, so it shows the session
-    # saved since it opened once it is opened again.
+    # --- Verify the visit is listed ---
+    # The list keeps its place while visits end, so it shows the visit
+    # saved since it opened once it is opened again. A row is a visit,
+    # named by the page it landed on.
     session
     |> visit(~p"/replay")
-    |> assert_has(by_css("li") |> filter(has_text: "ExampleWeb.TaskLive.Index"))
+    |> assert(count(by_css("li[id^='visit-']"), 1))
 
-    # Open it: the whole row links to the recording
-    |> click(link("ExampleWeb.TaskLive.Index"))
+    # Open it: the whole row links to the visit, at its first page
+    |> click(link(by_css("li[id^='visit-']"), "/"))
     |> assert_has(heading("ExampleWeb.TaskLive.Index"))
 
     # Player controls are present

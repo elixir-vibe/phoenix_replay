@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'volt:test'
 
 import { html, mountHook } from '../../../test/hooks'
-import { Scrubber } from './scrubber'
+import { Scrubber, TIME_EVENT } from './scrubber'
 
 const scrubber = (data: { at: number; playing?: boolean }): HTMLElement =>
   html(`
@@ -51,6 +51,8 @@ test('seeks to the time under the pointer, one seek at a time, while dragging', 
   // In flight again, with a move waiting behind it when the pointer is let go.
   pointer('pointermove', el, 0.4)
   pointer('pointermove', el, 0.25)
+  // The server answers at the time let go.
+  el.dataset.at = '200'
   pointer('pointerup', el, 0.2)
   await settle()
   pointer('pointermove', el, 0.9)
@@ -94,4 +96,42 @@ test('maps keys to player events', () => {
     ['previous', {}],
     ['toggle', {}]
   ])
+})
+
+test('seeks on the visit clock for a visit of several pages, and tells overlays the page time', () => {
+  const el = scrubber({ at: 0 })
+  el.dataset.mode = 'visit'
+  el.dataset.pageOffset = '200'
+  const times: number[] = []
+  const listen = (event: Event): void => {
+    times.push((event as CustomEvent<number>).detail)
+  }
+  window.addEventListener(TIME_EVENT, listen)
+  const { pushed } = mountHook(Scrubber, el)
+
+  pointer('pointerdown', el, 0.5)
+  pointer('pointerup', el, 0.6)
+  window.removeEventListener(TIME_EVENT, listen)
+
+  expect(pushed).toEqual([
+    ['visit_seek', { at: 500 }],
+    ['visit_seek', { at: 600 }]
+  ])
+  // The page started 200 ms into the visit.
+  expect(times.at(-1)).toBe(400)
+})
+
+test('goes to where the server landed a seek, though its answer patches nothing', async () => {
+  const el = scrubber({ at: 800 })
+  el.dataset.mode = 'visit'
+  mountHook(Scrubber, el)
+
+  // Let go between two pages: the server lands at the next page's start,
+  // 800 ms, where the drag's first seek had already put it.
+  pointer('pointerdown', el, 0.4)
+  pointer('pointerup', el, 0.4)
+  expect(thumb(el)).toBe('40%')
+  await settle()
+
+  expect(thumb(el)).toBe('80%')
 })
