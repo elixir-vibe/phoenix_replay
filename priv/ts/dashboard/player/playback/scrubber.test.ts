@@ -51,6 +51,8 @@ test('seeks to the time under the pointer, one seek at a time, while dragging', 
   // In flight again, with a move waiting behind it when the pointer is let go.
   pointer('pointermove', el, 0.4)
   pointer('pointermove', el, 0.25)
+  // The server answers at the time let go.
+  el.dataset.at = '200'
   pointer('pointerup', el, 0.2)
   await settle()
   pointer('pointermove', el, 0.9)
@@ -117,4 +119,19 @@ test('seeks on the visit clock for a visit of several pages, and tells overlays 
   ])
   // The page started 200 ms into the visit.
   expect(times.at(-1)).toBe(400)
+})
+
+test('goes to where the server landed a seek, though its answer patches nothing', async () => {
+  const el = scrubber({ at: 800 })
+  el.dataset.mode = 'visit'
+  mountHook(Scrubber, el)
+
+  // Let go between two pages: the server lands at the next page's start,
+  // 800 ms, where the drag's first seek had already put it.
+  pointer('pointerdown', el, 0.4)
+  pointer('pointerup', el, 0.4)
+  expect(thumb(el)).toBe('40%')
+  await settle()
+
+  expect(thumb(el)).toBe('80%')
 })

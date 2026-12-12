@@ -87,7 +87,13 @@ export class Scrubber extends ViewHook {
 
     if (release) {
       this.queued = null
-      this.push(this.visit() ? 'visit_seek' : 'seek', seek)
+      // The server may land elsewhere, as a visit's seek into the time
+      // between pages lands at the next page's start, and its answer
+      // patches nothing when that time has not changed since the drag's
+      // last seek; the thumb then goes back to the server's time itself.
+      this.pushEvent(this.visit() ? 'visit_seek' : 'seek', seek)
+        .then(() => this.animate())
+        .catch(() => undefined)
     } else if (this.sending) {
       this.queued = seek
     } else {
