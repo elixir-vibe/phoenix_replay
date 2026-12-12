@@ -158,7 +158,7 @@ config :phoenix_replay,
   ]
 ```
 
-Off by default. Needs `{:playwright, "~> 1.65.0-rc.4", hex: :playwright_ex}` and `{:muontrap, "~> 1.6"}`, with Playwright's Chromium and `ffmpeg`. See [Exporting videos](dashboard.md#exporting-videos).
+Off by default. Needs `{:playwright, "~> 1.65.0-rc.6", hex: :playwright_ex}` and `{:muontrap, "~> 1.6"}`, with Playwright's Chromium and `ffmpeg`. See [Exporting videos](dashboard.md#exporting-videos).
 
 ### Retention
 

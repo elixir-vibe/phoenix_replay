@@ -29,9 +29,10 @@ defmodule PhoenixReplay.Export do
 
   ## Setup
 
-  Add `{:playwright, "~> 1.65.0-rc.4", hex: :playwright_ex}` and
+  Add `{:playwright, "~> 1.65.0-rc.6", hex: :playwright_ex}` and
   `{:muontrap, "~> 1.6"}`, install Playwright's Chromium
-  (`mix playwright.install chromium`) and `ffmpeg`, and name your endpoint. MuonTrap runs on Linux and macOS.
+  (`mix playwright.install chromium`) and `ffmpeg`, and name your endpoint.
+  MuonTrap runs on Linux and macOS.
 
       config :phoenix_replay, export: [endpoint: MyAppWeb.Endpoint]
 
@@ -72,7 +73,7 @@ defmodule PhoenixReplay.Export do
     do: "set your endpoint in the :export config: export: [endpoint: ...]"
 
   def describe(:no_playwright),
-    do: "add {:playwright, \"~> 1.65.0-rc.4\", hex: :playwright_ex} to your dependencies"
+    do: "add {:playwright, \"~> 1.65.0-rc.6\", hex: :playwright_ex} to your dependencies"
 
   def describe(:no_muontrap), do: "add {:muontrap, \"~> 1.6\"} to your dependencies"
   def describe(:no_ffmpeg), do: "install ffmpeg, or set its path in the :export config"
