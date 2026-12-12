@@ -1,5 +1,5 @@
 defmodule ExampleWeb.Features.VisitTest do
-  use PhoenixTest.Playwright.Case, async: false
+  use ExampleWeb.FeatureCase, async: false
 
   setup do
     config = PhoenixReplay.Config.load()
@@ -9,19 +9,18 @@ defmodule ExampleWeb.Features.VisitTest do
   end
 
   test "a visit through two LiveViews is one row of the dashboard, with both pages", %{
-    conn: conn
+    session: session
   } do
-    conn
+    visit = by_css("li[id^='visit-']")
+
+    session
     |> visit("/?utm_source=newsletter&utm_medium=email&utm_campaign=launch")
-    # Interacting before the LiveView connects would drop the event.
-    |> assert_has("body .phx-connected")
-    |> click_button("Active")
+    |> click(button("Active"))
     # The search page has no interaction of its own; the visit keeps it.
     |> visit("/search")
-    |> assert_has("body .phx-connected")
     |> visit("/replay")
-    |> assert_has("li[id^='visit-']", count: 1)
-    |> assert_has("li[id^='visit-']", text: "/ → /search")
-    |> assert_has("li[id^='visit-']", text: "newsletter")
+    |> assert(count(visit, 1))
+    |> assert_has(filter(visit, has_text: "/ → /search"))
+    |> assert_has(filter(visit, has_text: "newsletter"))
   end
 end

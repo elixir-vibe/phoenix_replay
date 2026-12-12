@@ -50,6 +50,12 @@ defmodule ExampleWeb do
     quote do
       use Phoenix.LiveView
 
+      # Lets browser tests' LiveViews use the test's Ecto sandbox, and the
+      # test wait for them to exit before the sandbox owner stops.
+      if Application.compile_env(:example, :sql_sandbox) do
+        on_mount Fluffy.Sandbox
+      end
+
       unquote(html_helpers())
     end
   end
