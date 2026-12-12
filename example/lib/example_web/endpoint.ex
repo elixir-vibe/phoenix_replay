@@ -37,7 +37,9 @@ defmodule ExampleWeb.Endpoint do
   end
 
   if Application.compile_env(:example, :sql_sandbox) do
-    plug Phoenix.Ecto.SQL.Sandbox
+    plug Phoenix.Ecto.SQL.Sandbox,
+      header: Fluffy.Sandbox.header(),
+      sandbox: Fluffy.Sandbox.allowance()
   end
 
   plug Plug.RequestId

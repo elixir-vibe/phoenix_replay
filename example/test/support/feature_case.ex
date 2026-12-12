@@ -8,9 +8,14 @@ defmodule ExampleWeb.FeatureCase do
   using opts do
     quote do
       use Playwright.Test, unquote(opts)
+      use Fluffy.Assert
+
+      import Fluffy
+      import Fluffy.Locator
+      import Fluffy.Locator.Roles
 
       setup do
-        %{conn: Fluffy.start_session(:playwright)}
+        %{session: start_session(:playwright)}
       end
     end
   end

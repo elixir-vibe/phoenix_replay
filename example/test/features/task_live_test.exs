@@ -1,11 +1,6 @@
 defmodule ExampleWeb.Features.TaskLiveTest do
   use ExampleWeb.FeatureCase, async: false
   use ExampleWeb, :verified_routes
-  use Fluffy.Assert
-
-  import Fluffy
-  import Fluffy.Locator
-  import Fluffy.Locator.Roles
 
   alias Example.{Repo, Tasks.Task}
 
@@ -30,10 +25,10 @@ defmodule ExampleWeb.Features.TaskLiveTest do
     :ok
   end
 
-  test "lists tasks with correct counts", %{conn: session} do
+  test "lists tasks with correct counts", %{session: session} do
     session
     |> visit(~p"/")
-    |> assert_has(by_role(:heading, name: "Tasks"))
+    |> assert_has(heading("Tasks"))
     |> assert_has(button("All 3"))
     |> assert_has(button("Active 2"))
     |> assert_has(button("Completed 1"))
@@ -41,7 +36,7 @@ defmodule ExampleWeb.Features.TaskLiveTest do
     |> assert_has(by_text("Write docs"))
   end
 
-  test "toggle task completion", %{conn: session} do
+  test "toggle task completion", %{session: session} do
     session
     |> visit(~p"/")
     |> click(button("Toggle Review PR #42"))
@@ -52,7 +47,7 @@ defmodule ExampleWeb.Features.TaskLiveTest do
     |> assert_has(button("Completed 1"))
   end
 
-  test "filter tasks", %{conn: session} do
+  test "filter tasks", %{session: session} do
     session
     |> visit(~p"/")
     |> click(button("Active"))
@@ -68,11 +63,11 @@ defmodule ExampleWeb.Features.TaskLiveTest do
     |> assert_has(by_text("Write docs"))
   end
 
-  test "create a new task", %{conn: session} do
+  test "create a new task", %{session: session} do
     session
     |> visit(~p"/")
     |> click(link("New Task"))
-    |> assert_has(by_role(:heading, name: "New Task"))
+    |> assert_has(heading("New Task"))
     |> fill(by_label("Title"), "Ship v2.0")
     |> fill(by_label("Description"), "Final release")
     |> select_option(by_label("Priority"), %{label: "High"})
@@ -81,18 +76,18 @@ defmodule ExampleWeb.Features.TaskLiveTest do
     |> assert_has(button("All 4"))
   end
 
-  test "edit an existing task", %{conn: session} do
+  test "edit an existing task", %{session: session} do
     session
     |> visit(~p"/")
     |> click(link("Edit Review PR #42"))
-    |> assert_has(by_role(:heading, name: "Edit Task"))
+    |> assert_has(heading("Edit Task"))
     |> fill(by_label("Title"), "Review PR #43")
     |> click(button("Save Changes"))
     |> assert_has(by_text("Review PR #43"))
     |> refute_has(by_text("Review PR #42"))
   end
 
-  test "delete a task", %{conn: session} do
+  test "delete a task", %{session: session} do
     session
     |> visit(~p"/")
     |> assert_has(button("All 3"))
@@ -102,20 +97,20 @@ defmodule ExampleWeb.Features.TaskLiveTest do
   end
 
   @tag :capture_log
-  test "a failed sync shows an error", %{conn: session} do
+  test "a failed sync shows an error", %{session: session} do
     session
     |> visit(~p"/")
     |> click(button("Sync"))
     |> assert_has(by_css("#flash-error") |> filter(has_text: "Sync failed"))
   end
 
-  test "cancel modal returns to task list", %{conn: session} do
+  test "cancel modal returns to task list", %{session: session} do
     session
     |> visit(~p"/")
     |> click(link("New Task"))
-    |> assert_has(by_role(:heading, name: "New Task"))
+    |> assert_has(heading("New Task"))
     |> click(link("Cancel"))
-    |> refute_has(by_role(:heading, name: "New Task"))
-    |> assert_has(by_role(:heading, name: "Tasks"))
+    |> refute_has(heading("New Task"))
+    |> assert_has(heading("Tasks"))
   end
 end

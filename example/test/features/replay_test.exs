@@ -2,11 +2,7 @@ defmodule ExampleWeb.Features.ReplayTest do
   # Paces every browser call, so the recording plays like a person using the app.
   use ExampleWeb.FeatureCase, async: false, launch_options: [slow_mo: 300]
   use ExampleWeb, :verified_routes
-  use Fluffy.Assert
 
-  import Fluffy
-  import Fluffy.Locator
-  import Fluffy.Locator.Roles
   import Fluffy.Playwright, only: [press_sequentially: 4]
 
   alias Example.{Repo, Tasks.Task}
@@ -39,7 +35,7 @@ defmodule ExampleWeb.Features.ReplayTest do
   Also serves as a demo recording — run with `mix test test/features/replay_test.exs`
   and open http://localhost:4005/replay to see the result.
   """
-  test "realistic user session is recorded and replayable", %{conn: session, config: config} do
+  test "realistic user session is recorded and replayable", %{session: session, config: config} do
     # Seed some tasks so the list isn't empty
     Repo.insert!(%Task{
       title: "Review PR #42",
@@ -58,7 +54,7 @@ defmodule ExampleWeb.Features.ReplayTest do
     session
     # --- Act 1: Browse and explore ---
     |> visit(~p"/")
-    |> assert_has(by_role(:heading, name: "Tasks"))
+    |> assert_has(heading("Tasks"))
     # User looks around, clicks filters
     |> click(button("Active"))
     |> assert_has(button("Active 2"))
@@ -75,7 +71,7 @@ defmodule ExampleWeb.Features.ReplayTest do
     |> assert_has(button("Completed 1"))
     # --- Act 2: Create a task with realistic typing ---
     |> click(link("New Task"))
-    |> assert_has(by_role(:heading, name: "New Task"))
+    |> assert_has(heading("New Task"))
     |> pause(600)
     # Type title slowly with a typo: "Shipt v2.0" → backspace → "Ship v2.0"
     |> press_sequentially(by_label("Title"), "Shipt", delay: 90)
@@ -92,7 +88,7 @@ defmodule ExampleWeb.Features.ReplayTest do
     |> assert_has(button("All 4"))
     # --- Act 3: Edit a task: select the old title and type over it ---
     |> click(link("Edit Update dependencies"))
-    |> assert_has(by_role(:heading, name: "Edit Task"))
+    |> assert_has(heading("Edit Task"))
     |> press(by_label("Title"), "ControlOrMeta+a")
     |> press_sequentially(by_label("Title"), "Update all deps", delay: 65)
     |> click(button("Save Changes"))
@@ -107,7 +103,7 @@ defmodule ExampleWeb.Features.ReplayTest do
     |> click(button("All 3"))
     # Navigate away to finalize the recording
     |> visit(~p"/replay")
-    |> assert_has(by_role(:heading, name: "Recordings"))
+    |> assert_has(heading("Recordings"))
 
     # --- Verify what was recorded ---
     assert_receive {:persisted, id}, 5_000
@@ -150,7 +146,7 @@ defmodule ExampleWeb.Features.ReplayTest do
 
     # Open it: the whole row links to the recording
     |> click(link("ExampleWeb.TaskLive.Index"))
-    |> assert_has(by_role(:heading, name: "ExampleWeb.TaskLive.Index"))
+    |> assert_has(heading("ExampleWeb.TaskLive.Index"))
 
     # Player controls are present
     |> assert_has(button("Play", exact: true))
@@ -168,9 +164,9 @@ defmodule ExampleWeb.Features.ReplayTest do
     |> click(button("Next event"))
 
     # Tabs and segmented controls send their button's value
-    |> click(by_role(:tab, name: "State"))
+    |> click(by_role(:tab, "State"))
     |> assert_has(by_css("#replay-assigns"))
-    |> click(by_role(:tab, name: "Events"))
+    |> click(by_role(:tab, "Events"))
     |> click(button("2×"))
     |> assert_has(button("2×", pressed: true))
 
